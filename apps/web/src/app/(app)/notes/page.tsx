@@ -12,6 +12,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input, Select } from "@/components/ui/input";
 import { Badge, Empty, Skeleton } from "@/components/ui/misc";
 import { uploadFiles } from "@/lib/actions";
+import { openExternal } from "@/lib/desktop";
 import { useRecords, useScout } from "@/lib/scout";
 import { cn } from "@/lib/utils";
 
@@ -232,7 +233,7 @@ function NoteEditor({ note, notes, collections }: { note: Note; notes: Note[]; c
           </Select>
           <div className="ml-auto flex items-center gap-1">
             {note.fileId && (
-              <Button size="sm" variant="ghost" onClick={async () => window.open(await api.files.signedUrl(note.fileId!), "_blank")}>
+              <Button size="sm" variant="ghost" onClick={async () => void openExternal(await api.files.signedUrl(note.fileId!))}>
                 <Paperclip /> Original
               </Button>
             )}

@@ -61,3 +61,27 @@ export function guessMime(name: string): string {
   };
   return map[ext] ?? "application/octet-stream";
 }
+
+/** Opens a URL in the system browser/viewer (Tauri blocks window.open). */
+export async function openExternal(url: string): Promise<void> {
+  if (isDesktop()) {
+    const { openUrl } = await import("@tauri-apps/plugin-opener");
+    await openUrl(url);
+  } else window.open(url, "_blank", "noopener");
+}
+
+/** Desktop keeps the offline store as a file in the app data folder (no browser storage quota). */
+export const desktopStore = {
+  async load(key: string): Promise<string | null> {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<string | null>("load_store", { key });
+  },
+  async save(key: string, json: string): Promise<void> {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("save_store", { key, json });
+  },
+  async remove(key: string): Promise<void> {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("delete_store", { key });
+  },
+};

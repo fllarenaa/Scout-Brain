@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/out
+**/dist
+**/.turbo
+**/.expo
+apps/api/data
+apps/api/uploads
+apps/desktop/src-tauri/target
+apps/mobile/android
+apps/mobile/ios
+.git

@@ -1,0 +1,53 @@
+# Self-hosted Scout Brain: PostgreSQL + API/web, optional local AI (Ollama) and transcription.
+#   cp infrastructure/.env.example infrastructure/.env   # set JWT_SECRET and POSTGRES_PASSWORD
+#   docker compose -f infrastructure/docker-compose.yml up -d
+#   docker compose -f infrastructure/docker-compose.yml --profile ai up -d     # + Ollama + Whisper
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scout
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infrastructure/.env}
+      POSTGRES_DB: scout
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scout"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: { context: .., dockerfile: infrastructure/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["${PORT:-4000}:4000"]
+    environment:
+      DATABASE_URL: postgres://scout:${POSTGRES_PASSWORD}@db:5432/scout
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in infrastructure/.env}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      WHISPER_URL: ${WHISPER_URL:-}
+    volumes: [files:/data]
+
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes: [ollama:/root/.ollama]
+
+  whisper:
+    profiles: [ai]
+    image: fedirz/faster-whisper-server:latest-cpu
+    restart: unless-stopped
+    environment: { WHISPER__MODEL: Systran/faster-whisper-small }
+
+volumes:
+  db:
+  files:
+  ollama:

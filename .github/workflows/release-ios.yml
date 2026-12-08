@@ -1,0 +1,35 @@
+name: iOS build check
+
+# Proves the iOS app compiles, without any Apple account: builds for the iOS Simulator on a free
+# macOS runner and uploads the .app (drag it onto a booted Simulator to run it).
+# Device and App Store builds need an Apple Developer account — use `eas build -p ios`
+# (see documentation/DISTRIBUTION.md).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  ios-simulator:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Generate native iOS project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform ios
+      - name: Build for iOS Simulator
+        working-directory: apps/mobile/ios
+        run: |
+          WORKSPACE=$(ls -d *.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -50
+          cd build/Build/Products/Release-iphonesimulator && zip -qry ../../../../ScoutBrain-simulator.zip *.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scout-brain-ios-simulator
+          path: apps/mobile/ios/ScoutBrain-simulator.zip

@@ -1,0 +1,55 @@
+name: Android builds
+
+# Free alternative to EAS cloud builds: builds the Android app on a GitHub runner.
+#  - debug APK  (development build with the dev client, installs on any phone)
+#  - release APK (signed; for sideloading / testing)
+#  - release AAB (signed; what Google Play requires)
+# Release signing uses repository secrets (see documentation/DISTRIBUTION.md). Without them the
+# release outputs are signed with the debug key — fine for testing, NOT accepted by Google Play.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - run: pnpm install --frozen-lockfile
+      - name: Generate native Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Configure release signing
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        working-directory: apps/mobile/android
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+          cat >> gradle.properties <<PROPS
+          SCOUT_UPLOAD_STORE_FILE=release.keystore
+          SCOUT_UPLOAD_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SCOUT_UPLOAD_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}
+          SCOUT_UPLOAD_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}
+          PROPS
+          node ../scripts/android-signing.mjs app/build.gradle
+      - name: Build debug APK, release APK and release AAB
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scout-brain-android
+          path: |
+            apps/mobile/android/app/build/outputs/apk/debug/*.apk
+            apps/mobile/android/app/build/outputs/apk/release/*.apk
+            apps/mobile/android/app/build/outputs/bundle/release/*.aab

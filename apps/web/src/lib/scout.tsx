@@ -5,7 +5,7 @@ import { createApiClient, type ApiClient } from "@scout/api-client";
 import { reminderTime, uuid } from "@scout/core";
 import { createMemoryStore, SyncEngine } from "@scout/sync-engine";
 import type { AuthTokens, EntityMap, HealthResponse, SyncEntity, SyncStatus, Task, User } from "@scout/types";
-import { isDesktop, notify } from "./desktop";
+import { desktopStore, isDesktop, notify } from "./desktop";
 import { safeLocal } from "./utils";
 
 const K = {
@@ -71,10 +71,13 @@ export function ScoutProvider({ children }: { children: ReactNode }) {
   );
 
   const startEngine = useCallback(
-    (u: User) => {
+    async (u: User) => {
       let deviceId = safeLocal(K.device);
-      if (!deviceId) deviceId = safeLocal(K.device, `web-${uuid()}`)!;
-      const store = createMemoryStore({ load: () => safeLocal(K.store(u.id)), save: (json) => void safeLocal(K.store(u.id), json) });
+      if (!deviceId) deviceId = safeLocal(K.device, `${isDesktop() ? "desktop" : "web"}-${uuid()}`)!;
+      const key = `store-${u.id}`;
+      const store = isDesktop()
+        ? createMemoryStore({ load: ((raw) => () => raw)(await desktopStore.load(key).catch(() => null)), save: (json) => void desktopStore.save(key, json).catch(() => undefined) })
+        : createMemoryStore({ load: () => safeLocal(K.store(u.id)), save: (json) => void safeLocal(K.store(u.id), json) });
       const e = new SyncEngine({ store, api, deviceId, deviceLabel: isDesktop() ? "Desktop" : "Web" });
       e.start(20_000);
       setEngine((prev) => {
@@ -94,7 +97,7 @@ export function ScoutProvider({ children }: { children: ReactNode }) {
     if (cached && safeLocal(K.tokens)) {
       const u = JSON.parse(cached) as User;
       setUserState(u);
-      startEngine(u);
+      void startEngine(u);
       api.auth
         .me()
         .then((fresh) => {
@@ -152,7 +155,7 @@ export function ScoutProvider({ children }: { children: ReactNode }) {
     (u: User) => {
       safeLocal(K.user, JSON.stringify(u));
       setUserState(u);
-      startEngine(u);
+      void startEngine(u);
     },
     [startEngine],
   );
@@ -181,6 +184,7 @@ export function ScoutProvider({ children }: { children: ReactNode }) {
       if (engine && user) {
         await engine.reset();
         safeLocal(K.store(user.id), null);
+        if (isDesktop()) await desktopStore.remove(`store-${user.id}`).catch(() => undefined);
       }
       safeLocal(K.user, null);
       setEngine(null);
