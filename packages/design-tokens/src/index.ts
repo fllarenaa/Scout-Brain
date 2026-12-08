@@ -106,8 +106,8 @@ export const touchTarget = 48;
 export const brand = {
   name: "Scout Brain",
   tagline: "Your knowledge, everywhere.",
-  /** Monogram mark used for app icons and the in-app logo. */
-  markPath: "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm0 4.5a3.5 3.5 0 0 1 3.4 2.7h-2.1a1.5 1.5 0 1 0-1.3 2.3h.5a3.5 3.5 0 1 1-3.4 4.3h2.1a1.5 1.5 0 1 0 1.3-2.3H12a3.5 3.5 0 0 1 0-7Z",
+  /** Compass mark (a scout's instrument) used for app icons and the in-app logo. 24×24 viewBox, even-odd fill. */
+  markPath: "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm0 2.2a7.8 7.8 0 1 1 0 15.6a7.8 7.8 0 0 1 0-15.6ZM16.2 7.8l-2.7 5.7l-5.7 2.7l2.7-5.7Z",
 } as const;
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);

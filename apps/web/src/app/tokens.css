@@ -1,0 +1,38 @@
+/* Generated from @scout/design-tokens — do not edit by hand. */
+:root {
+  --sb-background: #F5F6F8;
+  --sb-surface: #FFFFFF;
+  --sb-surface-raised: #FFFFFF;
+  --sb-border: #E9EBEF;
+  --sb-border-strong: #D5D8DF;
+  --sb-text: #0B0D12;
+  --sb-text-muted: #5A6172;
+  --sb-text-subtle: #838A9A;
+  --sb-accent: #4352E8;
+  --sb-accent-text: #FFFFFF;
+  --sb-accent-soft: #F3F4FF;
+  --sb-success: #16A37F;
+  --sb-warning: #D9822B;
+  --sb-danger: #D64B6A;
+  --sb-radius-sm: 6px;
+  --sb-radius-md: 10px;
+  --sb-radius-lg: 14px;
+  --sb-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sb-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.dark {
+  --sb-background: #0B0D12;
+  --sb-surface: #12151C;
+  --sb-surface-raised: #1B1F29;
+  --sb-border: #1B1F29;
+  --sb-border-strong: #272C38;
+  --sb-text: #F5F6F8;
+  --sb-text-muted: #838A9A;
+  --sb-text-subtle: #5A6172;
+  --sb-accent: #5B6CFF;
+  --sb-accent-text: #FFFFFF;
+  --sb-accent-soft: #1A1F3D;
+  --sb-success: #2BC79B;
+  --sb-warning: #F0A050;
+  --sb-danger: #EE6B89;
+}

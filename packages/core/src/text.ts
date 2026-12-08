@@ -55,3 +55,14 @@ export function snippetAround(text: string, terms: string[], radius = 80): strin
   const end = Math.min(flat.length, pos + radius);
   return `${start > 0 ? "…" : ""}${flat.slice(start, end).trim()}${end < flat.length ? "…" : ""}`;
 }
+
+/**
+ * Splits captured text into title + body. A leading Markdown heading becomes the title and is
+ * removed from the body; otherwise the first line is used as the title and the body is kept whole.
+ */
+export function splitTitle(text: string): { title: string; body: string } {
+  const trimmed = text.trim();
+  const m = trimmed.match(/^#{1,6}\s+(.+)\n?([\s\S]*)$/);
+  if (m) return { title: m[1]!.trim().slice(0, 200), body: m[2]!.trim() };
+  return { title: deriveTitle(trimmed), body: trimmed };
+}

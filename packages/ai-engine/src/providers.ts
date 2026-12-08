@@ -252,7 +252,7 @@ export function builtinProvider(): ChatProvider {
       }
       yield "No AI model is configured, so here are the most relevant passages from your notes:\n\n";
       for (const [, i, title, text] of blocks.slice(0, 4)) {
-        const passage = text!.trim().replace(/\s+/g, " ").slice(0, 400);
+        const passage = text!.replace(/^#{1,6}\s+/gm, "").replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1").trim().replace(/\s+/g, " ").slice(0, 400);
         yield `**${title}** [${i}]\n> ${passage}${passage.length >= 400 ? "…" : ""}\n\n`;
       }
       yield "_Tip: run Ollama locally for free generated answers._";

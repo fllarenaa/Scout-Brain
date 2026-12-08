@@ -5,3 +5,4 @@ export * from "./knowledge";
 export * from "./search";
 export * from "./tasks";
 export * from "./defaults";
+export * from "./format";
