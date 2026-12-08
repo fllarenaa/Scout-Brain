@@ -1,0 +1,45 @@
+{
+  "name": "@scout/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsup",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "migrate": "tsx --env-file-if-exists=.env src/db/migrate-cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "vitest run test/e2e.test.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/multipart": "^10.1.9",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@scout/ai-engine": "workspace:*",
+    "@scout/core": "workspace:*",
+    "@scout/types": "workspace:*",
+    "@scout/validation": "workspace:*",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/por": "^1.0.0",
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.12.8",
+    "jose": "^6.3.0",
+    "pg": "^8.23.1",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^3.0.0"
+  },
+  "devDependencies": {
+    "@scout/api-client": "workspace:*",
+    "@scout/sync-engine": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "tsup": "^8.5.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

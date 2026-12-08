@@ -1,0 +1,38 @@
+{
+  "name": "scout-brain",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Scout Brain — a multiplatform second brain: web, mobile (Android/iOS) and desktop, sharing one backend, sync engine and AI services.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@scout/api --filter=@scout/web",
+    "dev:api": "pnpm --filter @scout/api dev",
+    "dev:web": "pnpm --filter @scout/web dev",
+    "dev:mobile": "pnpm --filter @scout/mobile start",
+    "dev:desktop": "pnpm --filter @scout/desktop tauri dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @scout/api test:e2e",
+    "lint": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14",
+    "typescript": "~5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "@tailwindcss/oxide",
+      "unrs-resolver"
+    ],
+    "overrides": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0"
+    }
+  }
+}
